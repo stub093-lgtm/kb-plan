@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>壺鈴課表</title>
+<meta name="theme-color" content="#2f5d46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="壺鈴課表">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f7f1,#121a16);--panel:light-dark(#ffffff,#1a241f);--fg:light-dark(#1d2a22,#e6efe8);--muted:light-dark(#5c6b62,#9fb1a6);
+--line:light-dark(#d5e2d6,#2e3d34);--ok:#5a9268;--bad:light-dark(#b3412f,#ff8a73);--pop:light-dark(#ffffff,#22302a);
+--pine:#2f5d46;--fir:#3d7255;--leaf:#5a9268;--moss:#9bb98a;
+--ink:light-dark(#2a4a38,#b9d8c2);--dbg:light-dark(#eef5ec,#16201b);--card:light-dark(#f8fbf6,#1c2822);--moss-soft:light-dark(#c8dbbd,#4b6450)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.kb{max-width:1240px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:24px}
+h1{font-family:"Noto Serif TC",Georgia,serif;font-weight:500;font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0}
+h2{font-size:19px;font-weight:600;margin:0 0 10px;color:var(--ink)}
+h2::before{content:"🌿 ";font-size:.9em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 2px 10px rgba(47,93,70,.08)}
+.sub{font-size:13px;color:var(--muted);margin-top:4px}
+.ok{color:var(--leaf);font-size:13px}.bad{color:var(--bad);font-size:13px}
+</style>
+</head>
+<body>
+<div class="kb">
+<style>
+header#top{position:relative;overflow:hidden;border-radius:22px;padding:28px 22px 56px;background:linear-gradient(160deg,#24493a 0%,#356b4e 55%,#5a9268 100%);color:#f1f6ee}
+header#top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;opacity:.55;background:
+radial-gradient(18px 34px at 6% 100%,#1c3a2d 98%,transparent),radial-gradient(14px 26px at 14% 100%,#1c3a2d 98%,transparent),
+radial-gradient(22px 40px at 24% 100%,#1c3a2d 98%,transparent),radial-gradient(16px 30px at 35% 100%,#1c3a2d 98%,transparent),
+radial-gradient(20px 38px at 47% 100%,#1c3a2d 98%,transparent),radial-gradient(14px 24px at 57% 100%,#1c3a2d 98%,transparent),
+radial-gradient(24px 44px at 68% 100%,#1c3a2d 98%,transparent),radial-gradient(16px 28px at 79% 100%,#1c3a2d 98%,transparent),
+radial-gradient(20px 36px at 90% 100%,#1c3a2d 98%,transparent),radial-gradient(15px 30px at 98% 100%,#1c3a2d 98%,transparent)}
+header#top h1{color:#f6faf3}header#top h1::before{content:"🌲 "}
+.lede{margin:8px 0 0;color:#d6e6cf}.lede b{color:#fff;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.tiles .card{border-top:4px solid var(--leaf);padding:16px}
+.tiles .card:nth-child(2){border-top-color:var(--moss)}.tiles .card:nth-child(3){border-top-color:var(--fir)}.tiles .card:nth-child(4){border-top-color:#a8b97a}
+.lbl{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink)}
+.big{font-family:"Noto Serif TC",Georgia,serif;font-size:32px;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:4px}
+.of{font-family:inherit;font-size:15px;color:var(--muted)}
+.tiles .sub{border-top:1px dashed var(--line);padding-top:6px;margin-top:8px}
+</style>
+<header id="top">
+  <h1>四週壺鈴減脂課表</h1>
+  <p class="lede"><span id="when"></span>四週共 <b id="o-total2"></b> 次訓練，已完成 <b id="o-done2"></b> 次。</p>
+</header>
+
+<section class="tiles">
+  <div class="card"><div class="lbl">✅ 已完成訓練</div><div class="big"><span id="o-done"></span><span class="of"> / <span id="o-total"></span> 次</span></div><div class="sub">每週一、二、三、五：重量 12 次＋飛輪 4 次</div></div>
+  <div class="card"><div class="lbl">🔔 擺盪總下數</div><div class="big"><span id="o-swd"></span><span class="of"> / <span id="o-swp"></span> 下</span></div><div class="sub">週一雙手＋週五擺盪（第 2 週起單手）</div></div>
+  <div class="card"><div class="lbl">🚴 Zone 2 飛輪</div><div class="big"><span id="o-zd"></span><span class="of"> / <span id="o-zp"></span> 分</span></div><div class="sub">心率約 110–128（依年紀估算，手錶「區間 2」優先）</div></div>
+  <div class="card"><div class="lbl">📍 起點 <span id="ib-date"></span></div><div class="big"><span id="ib-w"></span><span class="of"> kg · 體脂率 <span id="ib-p"></span>%</span></div><div class="sub">骨骼肌 <span id="ib-m"></span> kg · 內臟脂肪面積 <span id="ib-v"></span> cm²<span id="ib-prev"></span><br><a href="#start-card" id="ib-edit">修改起點數據</a></div></div>
+</section>
+
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{font:inherit;font-size:15px;min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pine);border-color:var(--pine);color:#f1f6ee}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+.winfo{font-size:13px;color:var(--muted);margin-bottom:14px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.wkhead{grid-column:1/-1;font-weight:600;margin-top:8px}
+.day{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--dbg)}
+.day.t-kb{border-left:4px solid var(--leaf)}.day.t-z2{border-left:4px solid var(--moss)}
+.day.today{border-color:var(--leaf);box-shadow:0 0 0 2px rgba(90,146,104,.45),0 6px 18px rgba(47,93,70,.2)}
+.day.done{border-color:var(--leaf);background:color-mix(in oklab,var(--dbg) 82%,#5a9268)}
+.day.rest{opacity:.85;background:transparent;border-style:dashed}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.dleft{display:flex;align-items:center;gap:8px}
+.dow{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pine);color:#f1f6ee;font-size:13px;font-weight:600}
+.t-z2 .dow{background:var(--fir)}.t-rest .dow{background:transparent;color:var(--ink);border:1px dashed var(--line)}
+.tag{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--leaf);color:#fff}
+.chip{font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(90,146,104,.16);color:var(--ink);white-space:nowrap}
+.dtitle{display:flex;align-items:flex-start;gap:8px;line-height:1.4;font-weight:600;color:var(--ink)}
+.hint{font-size:13px;color:var(--muted);background:rgba(155,185,138,.14);border-radius:10px;padding:8px 10px;line-height:1.5}
+.hint.tech{color:var(--ink);background:rgba(201,162,74,.2)}
+ul.exlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li.ex{padding:8px 0;border-bottom:1px dashed var(--line);line-height:1.35;font-size:13px}
+li.ex:last-child{border-bottom:0}
+.extop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.exname{font-weight:600}
+.load{display:inline-block;margin-left:6px;font-weight:400;font-size:12px;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
+.rx{flex:none;max-width:55%;text-align:right;font-size:13px;padding:2px 9px;border-radius:8px;background:var(--pine);color:#f1f6ee;font-variant-numeric:tabular-nums}
+.day.done .rx{background:var(--leaf)}
+.exrest{font-size:12px;color:var(--muted);margin-top:3px}
+.tick{font:inherit;margin-top:auto;min-height:44px;padding:8px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tick[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.warm{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.warm h3{margin:0 0 10px;font-size:16px;font-weight:600;color:var(--ink)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.wbox{background:var(--dbg);border:1px solid var(--line);border-radius:14px;padding:14px}
+.wbox.wnew{border-left:4px solid var(--leaf)}
+.wtitle{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.wbox ul{margin:0;padding:0;list-style:none}
+.wbox li{font-size:13px;line-height:1.55;padding:6px 0;border-bottom:1px dashed var(--line)}
+.wbox li:last-child{border-bottom:0}
+.rxs{white-space:nowrap;font-size:12px;padding:1px 8px;border-radius:8px;background:var(--pine);color:#f1f6ee}
+</style>
+<section class="card" id="schedule">
+  <h2>每週課表</h2>
+  <div class="tabs" role="tablist" aria-label="選擇週次">
+    <button type="button" role="tab" data-week="1">第 1 週・技術週</button>
+    <button type="button" role="tab" data-week="2">第 2 週</button>
+    <button type="button" role="tab" data-week="3">第 3 週</button>
+    <button type="button" role="tab" data-week="4">第 4 週・減量</button>
+  </div>
+  <div class="winfo" id="weekinfo"></div>
+  <div class="days" id="week"></div>
+  <p class="bad" id="unsaved" hidden>這個瀏覽器存不了資料（可能是無痕模式），打勾不會被記住。</p>
+  <div class="warm">
+    <h3>🔥 重量日暖身・約 9 分鐘</h3>
+    <div class="wgrid">
+      <div class="wbox wnew">
+        <div class="wtitle">① 胸椎活動 <span class="chip">約 3 分</span></div>
+        <ul>
+          <li><b>側臥開書</b>：側躺、上方膝蓋頂住地面，上手畫大弧打開到另一側，眼睛跟著手　<span class="rxs">×6／邊</span></li>
+          <li><b>四足跪姿胸椎旋轉</b>：屁股往後坐向腳跟（鎖住腰椎），一手放頭後，手肘向下再向上轉開　<span class="rxs">×6／邊</span></li>
+          <li><b>跪姿板凳胸椎伸展</b>：跪在板凳前、雙肘放板凳，屁股往後坐、胸口往地板沉，停 2 秒　<span class="rxs">×8</span></li>
+        </ul>
+      </div>
+      <div class="wbox">
+        <div class="wtitle">② 髖與核心 <span class="chip">約 6 分</span></div>
+        <ul>
+          <li>高腳杯深蹲撐開 8 kg　<span class="rxs">×5</span></li>
+          <li>木棍貼背髖鉸鏈（後腦、上背、尾椎三點貼棍）　<span class="rxs">×10</span></li>
+          <li>臀橋，頂端停 2 秒　<span class="rxs">×10</span></li>
+          <li>壺鈴硬舉 12 kg　<span class="rxs">×10</span></li>
+          <li>側棒式（可膝蓋著地）　<span class="rxs">15–20 秒／邊</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="sub">胸椎動作做到「有伸展感」就好，不追求角度；手臂發麻、刺痛或往手臂竄的痛就停。重量以「做完還留 2–3 下」來選，太輕就往上換一顆。</p>
+  </div>
+</section>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.chart{position:relative;min-height:220px}
+.chart svg{display:block;width:100%}
+.chart text{font-size:11px;fill:var(--muted)}
+.chart .val{fill:var(--fg)}
+.tip{position:absolute;pointer-events:none;background:var(--pop);border:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.15);border-radius:6px;padding:6px 8px;font-size:13px;white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-bottom:4px;flex-wrap:wrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+</style>
+<section class="grid2">
+  <div class="card"><h2>每週擺盪：計畫 vs 已完成</h2>
+    <div class="legend"><span><i class="sw" style="background:var(--moss-soft)"></i>計畫</span><span><i class="sw" style="background:var(--leaf)"></i>已完成</span></div>
+    <div class="chart" id="swings"></div></div>
+  <div class="card"><h2>體重 7 天平均</h2>
+    <div class="legend"><span>第一個點是起點體重，之後是每週日填的 7 天平均</span></div>
+    <div class="chart" id="weight"></div></div>
+</section>
+
+<style>
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px 14px}
+form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+input,textarea,select{font:inherit;font-size:16px;color:var(--fg);background:var(--dbg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.wide{grid-column:1/-1}
+.btn{font:inherit;min-height:44px;padding:8px 18px;border-radius:12px;border:0;background:var(--pine);color:#f1f6ee;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--ink);font-weight:600}
+tbody tr:nth-child(even){background:rgba(90,146,104,.08)}
+</style>
+<section class="card" id="checkin-card">
+  <h2>每週自我檢核（週日填）</h2>
+  <form id="checkin">
+    <label>週次<select name="week"><option value="1">第 1 週</option><option value="2">第 2 週</option><option value="3">第 3 週</option><option value="4">第 4 週</option></select></label>
+    <label>早晨體重 7 天平均（kg）<input name="weight" type="number" step="0.1" inputmode="decimal"></label>
+    <label>腰圍（cm，肚臍高度、吐氣後）<input name="waist" type="number" step="0.1" inputmode="decimal"></label>
+    <label>Zone 2 平均心率<input name="z2hr" type="number" step="1" inputmode="numeric"></label>
+    <label>Zone 2 平均功率（W）<input name="z2power" type="number" step="1" inputmode="numeric"></label>
+    <label>關節不適（0–10）<input name="pain" type="number" min="0" max="10" step="1" inputmode="numeric"></label>
+    <label>最痛的部位<input name="painSpot" type="text"></label>
+    <label>平均睡眠（小時）<input name="sleep" type="number" step="0.5" inputmode="decimal"></label>
+    <label>好不好睡<input name="sleepNote" type="text"></label>
+    <label>整體疲勞（1–10）<input name="fatigue" type="number" min="1" max="10" step="1" inputmode="numeric"></label>
+    <label class="wide">其他感受<textarea name="note" rows="2"></textarea></label>
+    <div class="wide"><button class="btn" type="submit">儲存這週</button> <span class="ok" id="saved" hidden>已儲存</span><span class="bad" id="savefail" hidden>沒有存成功</span></div>
+  </form>
+  <p class="sub">完成次數和擺盪下數會從上面打勾自動算，不用填。</p>
+</section>
+
+<section class="card">
+  <h2>四週紀錄</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>週</th><th>體重</th><th>腰圍</th><th>完成訓練</th><th>擺盪</th><th>Z2 心率</th><th>Z2 功率</th><th>關節不適</th><th>睡眠</th><th>疲勞</th></tr></thead>
+    <tbody id="wtable"></tbody>
+  </table></div>
+</section>
+
+<style>
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px}
+details ul{margin:6px 0;padding-left:1.2em;line-height:1.7}
+.stop{border-left:3px solid var(--bad);padding-left:14px}
+</style>
+<section class="card" id="rules">
+  <h2>加量、退階與停練</h2>
+  <div class="stop"><p><b>開始前先量血壓。</b>有高血壓或心臟病史，先問過醫師再開始。<br><b>立刻停練並就醫：</b>胸痛或胸悶、頭暈快昏倒、心跳不規則、單側手腳麻、不尋常的喘不過氣。</p></div>
+  <details open><summary>第 1 週技術週：擺盪檢查清單</summary><ul>
+    <li>是「髖鉸鏈」不是蹲：屁股往後推，小腿接近垂直，膝蓋只微彎。</li>
+    <li>壺鈴往後送到兩腿之間、手腕貼近大腿內側，像美式足球傳球。</li>
+    <li>最高點站直成棒式：夾臀、收腹、膝蓋鎖直，不往後仰。</li>
+    <li>手臂像繩子，壺鈴是被髖「彈」上去，到胸口高度就夠，不用手抬。</li>
+    <li>每次練擺盪，用手機從側面錄一組，對照上面四點再加量。</li></ul></details>
+  <details><summary>照表加量的條件（三項都要符合）</summary><ul>
+    <li>擺盪每下都是髖發力，符合上面的檢查清單。</li>
+    <li>整堂訓練自評吃力程度 7 分以下（10 分制）。</li>
+    <li>隔天肌肉酸沒關係，但關節不痛。</li>
+    <li>第 3 週 12 kg 雙手擺盪很輕鬆，可以把一半組數換成 16 kg；第 4 週是減量週，不再加重。</li>
+    <li>土耳其起立每一段都停得住，才從空手換 8 kg；不穩就退回分解練習。</li></ul></details>
+  <details><summary>退階訊號與替代動作（該動作量減 1/3，或重量降一級，例如 12→8 kg）</summary><ul>
+    <li>擺盪或硬舉時下背痠緊、刺痛 → 擺盪改壺鈴硬舉（同組次），羅馬尼亞硬舉降重量。</li>
+    <li>蹲下或站起時膝蓋痛 → 高腳杯深蹲改箱上蹲，深度只到不痛處。</li>
+    <li>推舉或起立時肩膀卡、痛 → 推舉改地板啞鈴推舉，起立只做到手肘撐地。</li>
+    <li>握力撐不住、擺盪變形 → 組數不變，每組改 5–8 下。</li>
+    <li>一分鐘內心率降不到 120 以下，或喘到講不出話 → 當天後半段組數砍 1/3。</li>
+    <li>連續兩天睡不好，或早上靜止心率比平常高 5 下以上 → 這週減量，或下一個重量日換成 Zone 2 飛輪。</li></ul></details>
+  <details><summary>Zone 2 飛輪要點</summary><ul>
+    <li>心率約 110–128 是依 37 歲估算的，手錶有顯示「區間 2」就以手錶為準。</li>
+    <li>可以講完整句子、但沒辦法唱歌。心率超過區間就降阻力，不用停。</li>
+    <li>踏頻 80–90 轉，前 5 分鐘慢慢把心率帶上去。</li>
+    <li>每次記平均心率和平均功率：同樣心率下功率變高，代表有氧底子在進步。</li></ul></details>
+</section>
+
+<section class="card" id="start-card">
+  <h2>起點數據</h2>
+  <p class="sub" style="margin-top:0">開始前量一次 InBody 或體重，填在這裡；也可以改開始日期。只存在這支手機。</p>
+  <form id="startform">
+    <label>開始日期（週一）<input name="date" type="date"></label>
+    <label>測量日期<input name="mdate" type="text" placeholder="例如 10/1"></label>
+    <label>體重（kg）<input name="weight" type="number" step="0.1" inputmode="decimal"></label>
+    <label>體脂率（%）<input name="pbf" type="number" step="0.1" inputmode="decimal"></label>
+    <label>骨骼肌（kg）<input name="smm" type="number" step="0.1" inputmode="decimal"></label>
+    <label>內臟脂肪面積（cm²）<input name="vfa" type="number" step="0.1" inputmode="decimal"></label>
+    <div class="wide"><button class="btn" type="submit">儲存起點</button> <span class="ok" id="stsaved" hidden>已儲存</span></div>
+  </form>
+</section>
+
+<section class="card" id="backup">
+  <h2>備份紀錄</h2>
+  <p class="sub" style="margin-top:0">打勾和自我檢核只存在這支手機的這個瀏覽器裡。換手機、清除瀏覽器資料或用無痕模式都會不見，建議每週日填完檢核後備份一次：按「複製備份」，貼到 LINE 的記事本或傳給自己。</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+    <button class="btn" type="button" id="copybk">複製備份</button>
+    <button class="btn ghost" type="button" id="showrs">從備份還原</button>
+    <span class="ok" id="bkmsg" hidden></span>
+  </div>
+  <textarea id="bktext" rows="3" class="wide" style="width:100%" hidden readonly></textarea>
+  <div id="rsbox" hidden>
+    <textarea id="rstext" rows="3" style="width:100%" placeholder="把之前複製的備份文字貼在這裡"></textarea>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn" type="button" id="dors">還原</button><span class="bad" id="rsmsg" hidden></span></div>
+  </div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+const SESSIONS = [{"sid": "w1-1", "week": 1, "dow": 1, "day": "一", "type": "kb", "code": "A", "name": "壺鈴 A：擺盪技術檢查＋高腳杯深蹲", "duration": "35–40 分", "minutes": 0}, {"sid": "w1-2", "week": 1, "dow": 2, "day": "二", "type": "z2", "code": "Z", "name": "Zone 2 飛輪", "duration": "30 分", "minutes": 30}, {"sid": "w1-3", "week": 1, "dow": 3, "day": "三", "type": "kb", "code": "B", "name": "壺鈴 B：土耳其起立＋推拉", "duration": "35–40 分", "minutes": 0}, {"sid": "w1-4", "week": 1, "dow": 4, "day": "四", "type": "rest", "code": "", "name": "休息（想動就散步 20–30 分）", "duration": "—", "minutes": 0}, {"sid": "w1-5", "week": 1, "dow": 5, "day": "五", "type": "kb", "code": "C", "name": "壺鈴 C：循環＋擺盪", "duration": "30–35 分", "minutes": 0}, {"sid": "w1-6", "week": 1, "dow": 6, "day": "六", "type": "rest", "code": "", "name": "休息（可選：快走 30–45 分）", "duration": "—", "minutes": 0}, {"sid": "w1-7", "week": 1, "dow": 7, "day": "日", "type": "rest", "code": "", "name": "休息，填每週自我檢核", "duration": "—", "minutes": 0}, {"sid": "w2-1", "week": 2, "dow": 1, "day": "一", "type": "kb", "code": "A", "name": "壺鈴 A：擺盪＋高腳杯深蹲", "duration": "35–40 分", "minutes": 0}, {"sid": "w2-2", "week": 2, "dow": 2, "day": "二", "type": "z2", "code": "Z", "name": "Zone 2 飛輪", "duration": "35 分", "minutes": 35}, {"sid": "w2-3", "week": 2, "dow": 3, "day": "三", "type": "kb", "code": "B", "name": "壺鈴 B：土耳其起立＋推拉", "duration": "35–40 分", "minutes": 0}, {"sid": "w2-4", "week": 2, "dow": 4, "day": "四", "type": "rest", "code": "", "name": "休息（想動就散步 20–30 分）", "duration": "—", "minutes": 0}, {"sid": "w2-5", "week": 2, "dow": 5, "day": "五", "type": "kb", "code": "C", "name": "壺鈴 C：循環＋擺盪", "duration": "30–35 分", "minutes": 0}, {"sid": "w2-6", "week": 2, "dow": 6, "day": "六", "type": "rest", "code": "", "name": "休息（可選：快走 30–45 分）", "duration": "—", "minutes": 0}, {"sid": "w2-7", "week": 2, "dow": 7, "day": "日", "type": "rest", "code": "", "name": "休息，填每週自我檢核", "duration": "—", "minutes": 0}, {"sid": "w3-1", "week": 3, "dow": 1, "day": "一", "type": "kb", "code": "A", "name": "壺鈴 A：擺盪＋高腳杯深蹲", "duration": "35–40 分", "minutes": 0}, {"sid": "w3-2", "week": 3, "dow": 2, "day": "二", "type": "z2", "code": "Z", "name": "Zone 2 飛輪", "duration": "40 分", "minutes": 40}, {"sid": "w3-3", "week": 3, "dow": 3, "day": "三", "type": "kb", "code": "B", "name": "壺鈴 B：土耳其起立＋推拉", "duration": "35–40 分", "minutes": 0}, {"sid": "w3-4", "week": 3, "dow": 4, "day": "四", "type": "rest", "code": "", "name": "休息（想動就散步 20–30 分）", "duration": "—", "minutes": 0}, {"sid": "w3-5", "week": 3, "dow": 5, "day": "五", "type": "kb", "code": "C", "name": "壺鈴 C：循環＋擺盪", "duration": "30–35 分", "minutes": 0}, {"sid": "w3-6", "week": 3, "dow": 6, "day": "六", "type": "rest", "code": "", "name": "休息（可選：快走 30–45 分）", "duration": "—", "minutes": 0}, {"sid": "w3-7", "week": 3, "dow": 7, "day": "日", "type": "rest", "code": "", "name": "休息，填每週自我檢核", "duration": "—", "minutes": 0}, {"sid": "w4-1", "week": 4, "dow": 1, "day": "一", "type": "kb", "code": "A", "name": "壺鈴 A：擺盪＋高腳杯深蹲", "duration": "35–40 分", "minutes": 0}, {"sid": "w4-2", "week": 4, "dow": 2, "day": "二", "type": "z2", "code": "Z", "name": "Zone 2 飛輪", "duration": "30 分", "minutes": 30}, {"sid": "w4-3", "week": 4, "dow": 3, "day": "三", "type": "kb", "code": "B", "name": "壺鈴 B：土耳其起立＋推拉", "duration": "35–40 分", "minutes": 0}, {"sid": "w4-4", "week": 4, "dow": 4, "day": "四", "type": "rest", "code": "", "name": "休息（想動就散步 20–30 分）", "duration": "—", "minutes": 0}, {"sid": "w4-5", "week": 4, "dow": 5, "day": "五", "type": "kb", "code": "C", "name": "壺鈴 C：循環＋擺盪", "duration": "30–35 分", "minutes": 0}, {"sid": "w4-6", "week": 4, "dow": 6, "day": "六", "type": "rest", "code": "", "name": "休息（可選：快走 30–45 分）", "duration": "—", "minutes": 0}, {"sid": "w4-7", "week": 4, "dow": 7, "day": "日", "type": "rest", "code": "", "name": "休息，填每週自我檢核", "duration": "—", "minutes": 0}];
+const EXERCISES = [{"id": "w1-A-goblet", "week": 1, "code": "A", "order": 0, "name": "高腳杯深蹲", "load": "12 kg", "rx": "3×8", "rest": "90 秒", "swings": 0}, {"id": "w2-A-goblet", "week": 2, "code": "A", "order": 0, "name": "高腳杯深蹲", "load": "12 kg", "rx": "3×10", "rest": "90 秒", "swings": 0}, {"id": "w3-A-goblet", "week": 3, "code": "A", "order": 0, "name": "高腳杯深蹲", "load": "12 kg", "rx": "4×10", "rest": "90 秒", "swings": 0}, {"id": "w4-A-goblet", "week": 4, "code": "A", "order": 0, "name": "高腳杯深蹲", "load": "12 kg", "rx": "2×8", "rest": "90 秒", "swings": 0}, {"id": "w1-A-swing2", "week": 1, "code": "A", "order": 1, "name": "雙手擺盪", "load": "12 kg", "rx": "5×10", "rest": "60–90 秒，呼吸平順再做", "swings": 50}, {"id": "w2-A-swing2", "week": 2, "code": "A", "order": 1, "name": "雙手擺盪", "load": "12 kg", "rx": "6×10", "rest": "60–90 秒，呼吸平順再做", "swings": 60}, {"id": "w3-A-swing2", "week": 3, "code": "A", "order": 1, "name": "雙手擺盪", "load": "12 kg", "rx": "8×10", "rest": "60–90 秒，呼吸平順再做", "swings": 80}, {"id": "w4-A-swing2", "week": 4, "code": "A", "order": 1, "name": "雙手擺盪", "load": "12 kg", "rx": "5×10", "rest": "60–90 秒，呼吸平順再做", "swings": 50}, {"id": "w1-A-row", "week": 1, "code": "A", "order": 2, "name": "單手壺鈴划船", "load": "12 kg", "rx": "3×8/邊", "rest": "60 秒", "swings": 0}, {"id": "w2-A-row", "week": 2, "code": "A", "order": 2, "name": "單手壺鈴划船", "load": "12 kg", "rx": "3×10/邊", "rest": "60 秒", "swings": 0}, {"id": "w3-A-row", "week": 3, "code": "A", "order": 2, "name": "單手壺鈴划船", "load": "12 kg", "rx": "4×10/邊", "rest": "60 秒", "swings": 0}, {"id": "w4-A-row", "week": 4, "code": "A", "order": 2, "name": "單手壺鈴划船", "load": "12 kg", "rx": "2×8/邊", "rest": "60 秒", "swings": 0}, {"id": "w1-A-farmer", "week": 1, "code": "A", "order": 3, "name": "農夫走路", "load": "2×12 kg", "rx": "3×30 m", "rest": "60 秒", "swings": 0}, {"id": "w2-A-farmer", "week": 2, "code": "A", "order": 3, "name": "農夫走路", "load": "2×12 kg", "rx": "3×40 m", "rest": "60 秒", "swings": 0}, {"id": "w3-A-farmer", "week": 3, "code": "A", "order": 3, "name": "農夫走路", "load": "2×12 kg", "rx": "4×40 m", "rest": "60 秒", "swings": 0}, {"id": "w4-A-farmer", "week": 4, "code": "A", "order": 3, "name": "農夫走路", "load": "2×12 kg", "rx": "2×30 m", "rest": "60 秒", "swings": 0}, {"id": "w1-B-tgu", "week": 1, "code": "B", "order": 4, "name": "土耳其起立", "load": "空手或水瓶", "rx": "分解練習 5 分鐘", "rest": "每分鐘一下，左右交替", "swings": 0}, {"id": "w2-B-tgu", "week": 2, "code": "B", "order": 4, "name": "土耳其起立", "load": "8 kg", "rx": "6 分鐘", "rest": "每分鐘一下，左右交替", "swings": 0}, {"id": "w3-B-tgu", "week": 3, "code": "B", "order": 4, "name": "土耳其起立", "load": "8 kg", "rx": "8 分鐘", "rest": "每分鐘一下，左右交替", "swings": 0}, {"id": "w4-B-tgu", "week": 4, "code": "B", "order": 4, "name": "土耳其起立", "load": "8 kg", "rx": "5 分鐘", "rest": "每分鐘一下，左右交替", "swings": 0}, {"id": "w1-B-press", "week": 1, "code": "B", "order": 5, "name": "單手壺鈴推舉", "load": "8 kg", "rx": "1-2-3 階梯 ×2", "rest": "換手就是休息，階梯之間 60 秒", "swings": 0}, {"id": "w2-B-press", "week": 2, "code": "B", "order": 5, "name": "單手壺鈴推舉", "load": "8 kg", "rx": "1-2-3 階梯 ×3", "rest": "換手就是休息，階梯之間 60 秒", "swings": 0}, {"id": "w3-B-press", "week": 3, "code": "B", "order": 5, "name": "單手壺鈴推舉", "load": "8 kg", "rx": "1-2-3 階梯 ×4", "rest": "換手就是休息，階梯之間 60 秒", "swings": 0}, {"id": "w4-B-press", "week": 4, "code": "B", "order": 5, "name": "單手壺鈴推舉", "load": "8 kg", "rx": "1-2-3 階梯 ×2", "rest": "換手就是休息，階梯之間 60 秒", "swings": 0}, {"id": "w1-B-rdl", "week": 1, "code": "B", "order": 6, "name": "壺鈴羅馬尼亞硬舉", "load": "16 kg", "rx": "3×8", "rest": "90 秒", "swings": 0}, {"id": "w2-B-rdl", "week": 2, "code": "B", "order": 6, "name": "壺鈴羅馬尼亞硬舉", "load": "16 kg", "rx": "3×10", "rest": "90 秒", "swings": 0}, {"id": "w3-B-rdl", "week": 3, "code": "B", "order": 6, "name": "壺鈴羅馬尼亞硬舉", "load": "20 kg", "rx": "3×10", "rest": "90 秒", "swings": 0}, {"id": "w4-B-rdl", "week": 4, "code": "B", "order": 6, "name": "壺鈴羅馬尼亞硬舉", "load": "16 kg", "rx": "2×8", "rest": "90 秒", "swings": 0}, {"id": "w1-B-bench", "week": 1, "code": "B", "order": 7, "name": "啞鈴臥推（板凳或地板）", "load": "2×6–8 kg", "rx": "3×8", "rest": "90 秒", "swings": 0}, {"id": "w2-B-bench", "week": 2, "code": "B", "order": 7, "name": "啞鈴臥推（板凳或地板）", "load": "2×6–8 kg", "rx": "3×10", "rest": "90 秒", "swings": 0}, {"id": "w3-B-bench", "week": 3, "code": "B", "order": 7, "name": "啞鈴臥推（板凳或地板）", "load": "2×6–8 kg", "rx": "4×10", "rest": "90 秒", "swings": 0}, {"id": "w4-B-bench", "week": 4, "code": "B", "order": 7, "name": "啞鈴臥推（板凳或地板）", "load": "2×6–8 kg", "rx": "2×8", "rest": "90 秒", "swings": 0}, {"id": "w1-B-suitcase", "week": 1, "code": "B", "order": 8, "name": "行李箱走", "load": "12 kg", "rx": "2×20 m/邊", "rest": "60 秒", "swings": 0}, {"id": "w2-B-suitcase", "week": 2, "code": "B", "order": 8, "name": "行李箱走", "load": "12 kg", "rx": "3×30 m/邊", "rest": "60 秒", "swings": 0}, {"id": "w3-B-suitcase", "week": 3, "code": "B", "order": 8, "name": "行李箱走", "load": "12 kg", "rx": "3×40 m/邊", "rest": "60 秒", "swings": 0}, {"id": "w4-B-suitcase", "week": 4, "code": "B", "order": 8, "name": "行李箱走", "load": "12 kg", "rx": "2×20 m/邊", "rest": "60 秒", "swings": 0}, {"id": "w1-C-circuit", "week": 1, "code": "C", "order": 9, "name": "壺鈴循環（硬舉 8、高腳杯深蹲 6、伏地挺身 5）", "load": "12 kg", "rx": "3 輪", "rest": "輪與輪之間 90 秒；伏地挺身可扶板凳", "swings": 0}, {"id": "w2-C-circuit", "week": 2, "code": "C", "order": 9, "name": "壺鈴循環（硬舉 8、高腳杯深蹲 6、伏地挺身 5）", "load": "12 kg", "rx": "4 輪", "rest": "輪與輪之間 90 秒；伏地挺身可扶板凳", "swings": 0}, {"id": "w3-C-circuit", "week": 3, "code": "C", "order": 9, "name": "壺鈴循環（硬舉 8、高腳杯深蹲 6、伏地挺身 5）", "load": "12 kg", "rx": "5 輪", "rest": "輪與輪之間 90 秒；伏地挺身可扶板凳", "swings": 0}, {"id": "w4-C-circuit", "week": 4, "code": "C", "order": 9, "name": "壺鈴循環（硬舉 8、高腳杯深蹲 6、伏地挺身 5）", "load": "12 kg", "rx": "2 輪", "rest": "輪與輪之間 90 秒；伏地挺身可扶板凳", "swings": 0}, {"id": "w1-C-swing1", "week": 1, "code": "C", "order": 10, "name": "擺盪（第 1 週雙手，第 2 週起單手）", "load": "12 kg 雙手", "rx": "5×10", "rest": "休息到能說完整句子", "swings": 50}, {"id": "w2-C-swing1", "week": 2, "code": "C", "order": 10, "name": "擺盪（第 1 週雙手，第 2 週起單手）", "load": "10–12 kg 單手", "rx": "3×10/邊", "rest": "休息到能說完整句子", "swings": 60}, {"id": "w3-C-swing1", "week": 3, "code": "C", "order": 10, "name": "擺盪（第 1 週雙手，第 2 週起單手）", "load": "10–12 kg 單手", "rx": "4×10/邊", "rest": "休息到能說完整句子", "swings": 80}, {"id": "w4-C-swing1", "week": 4, "code": "C", "order": 10, "name": "擺盪（第 1 週雙手，第 2 週起單手）", "load": "10–12 kg 單手", "rx": "3×8/邊", "rest": "休息到能說完整句子", "swings": 48}, {"id": "w1-C-birddog", "week": 1, "code": "C", "order": 11, "name": "鳥狗式", "load": "", "rx": "2×8/邊", "rest": "30 秒", "swings": 0}, {"id": "w2-C-birddog", "week": 2, "code": "C", "order": 11, "name": "鳥狗式", "load": "", "rx": "2×8/邊", "rest": "30 秒", "swings": 0}, {"id": "w3-C-birddog", "week": 3, "code": "C", "order": 11, "name": "鳥狗式", "load": "", "rx": "3×8/邊", "rest": "30 秒", "swings": 0}, {"id": "w4-C-birddog", "week": 4, "code": "C", "order": 11, "name": "鳥狗式", "load": "", "rx": "2×8/邊", "rest": "30 秒", "swings": 0}];
+const KEY = 'kb-friend-v1';
+const DEF_DATE = '2026-12-14';
+
+let state = { sessions: {}, weekly: {}, start: {} };
+let canSave = true;
+try { const raw = localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw); state = { sessions: s.sessions || {}, weekly: s.weekly || {}, start: s.start || {} }; } }
+catch (e) { canSave = false; }
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { return false; } };
+
+// 連結帶起點數據：#s=體重,體脂率,骨骼肌,內臟脂肪面積,前次體重,前次體脂率&d=開始日&m=測量日
+(() => {
+  const h = location.hash.slice(1);
+  if (!h.includes('s=')) return;
+  const q = new URLSearchParams(h);
+  const v = (q.get('s') || '').split(',').map((x) => (x === '' || isNaN(Number(x)) ? null : Number(x)));
+  const st = Object.assign({}, state.start);
+  ['weight', 'pbf', 'smm', 'vfa', 'weightPrev', 'pbfPrev'].forEach((k, i) => { if (v[i] !== null && v[i] !== undefined) st[k] = v[i]; });
+  if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('d') || '')) st.date = q.get('d');
+  if (q.get('m')) st.mdate = q.get('m').slice(0, 20);
+  if (!state.start.weight || state.start.weight !== st.weight) { state.start = st; persist(); }
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+})();
+function startMs() { const d = (state.start.date || DEF_DATE).split('-').map(Number); return Date.UTC(d[0], d[1] - 1, d[2]); }
+
+const $ = (id) => document.getElementById(id);
+const pos = () => {
+  const n = new Date();
+  const t = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+  const d = Math.floor((t - startMs()) / 864e5);
+  if (d < 0) return { d, week: 0, dow: 0 };
+  return { d, week: Math.floor(d / 7) + 1, dow: (d % 7) + 1 };
+};
+const dateOf = (w, dow) => new Date(startMs() + ((w - 1) * 7 + dow - 1) * 864e5);
+const md = (d) => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+const p0 = pos();
+let sel = p0.week >= 1 && p0.week <= 4 ? p0.week : 1;
+const sum = (a, f) => a.reduce((s, x) => s + (Number(f(x)) || 0), 0);
+const num = (v) => (v === null || v === undefined || v === '' || isNaN(Number(v)) ? null : Number(v));
+
+const progress = () => {
+  const done = new Set(Object.keys(state.sessions).filter((k) => state.sessions[k] && state.sessions[k].done));
+  return [1, 2, 3, 4].map((w) => {
+    const ss = SESSIONS.filter((s) => s.week === w && s.type !== 'rest');
+    const ds = ss.filter((s) => done.has(s.sid));
+    const codes = new Set(ds.filter((s) => s.type === 'kb').map((s) => s.code));
+    const ex = EXERCISES.filter((e) => e.week === w);
+    return { week: w, sPlan: ss.length, sDone: ds.length,
+      swPlan: sum(ex, (e) => e.swings), swDone: sum(ex.filter((e) => codes.has(e.code)), (e) => e.swings),
+      zPlan: sum(ss.filter((s) => s.type === 'z2'), (s) => s.minutes), zDone: sum(ds.filter((s) => s.type === 'z2'), (s) => s.minutes) };
+  });
+};
+const weeklyView = (P) => P.map((p) => {
+  const w = state.weekly['w' + p.week] || {};
+  return { week: p.week, weight: num(w.weight), waist: num(w.waist), sessions: p.sDone, planned: p.sPlan, swings: p.swDone,
+    z2hr: num(w.z2hr), z2power: num(w.z2power), pain: num(w.pain), painSpot: w.painSpot || '', sleep: num(w.sleep), fatigue: num(w.fatigue) };
+});
+
+const txt = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+const mk = (tag, cls, t) => { const e = document.createElement(tag); if (cls) e.className = cls; if (t !== undefined) e.textContent = t; return e; };
+const DOWN = ['', '一', '二', '三', '四', '五', '六', '日'];
+
+function drawTiles(P) {
+  const o = (k) => sum(P, (r) => r[k]);
+  txt('o-done', o('sDone')); txt('o-total', o('sPlan')); txt('o-done2', o('sDone')); txt('o-total2', o('sPlan'));
+  txt('o-swd', o('swDone')); txt('o-swp', o('swPlan')); txt('o-zd', o('zDone')); txt('o-zp', o('zPlan'));
+  const S0 = state.start; const sv = (v) => (v === null || v === undefined || v === '' ? '—' : v);
+  txt('ib-date', S0.mdate ? `（${S0.mdate}）` : ''); txt('ib-w', sv(S0.weight)); txt('ib-p', sv(S0.pbf)); txt('ib-m', sv(S0.smm)); txt('ib-v', sv(S0.vfa));
+  txt('ib-prev', S0.weightPrev ? `　前次：${S0.weightPrev} kg、體脂率 ${sv(S0.pbfPrev)}%` : '');
+  const p = pos();
+  if (p.week === 0) txt('when', `課表從 ${md(dateOf(1, 1))}（週一）開始，還有 ${-p.d} 天。`);
+  else if (p.week > 4) txt('when', '四週已結束，找時間再量一次 InBody，跟起點比比看。');
+  else { const s = SESSIONS.find((r) => r.week === p.week && r.dow === p.dow); txt('when', `第 ${p.week} 週・週${s ? s.day + '：' + s.name : ''}。`); }
+}
+
+function drawWeek() {
+  document.querySelectorAll('#schedule .tabs button').forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.week) === sel)));
+  const note = sel === 1 ? '・技術週，重量輕、動作做對最重要' : sel === 4 ? '・減量週，讓身體吸收' : '';
+  txt('weekinfo', `${md(dateOf(sel, 1))}–${md(dateOf(sel, 7))}${note}`);
+  const p = pos();
+  const nodes = [];
+  SESSIONS.filter((s) => s.week === sel).sort((a, b) => a.dow - b.dow).forEach((s) => {
+    const w = sel;
+    const isToday = p.week === w && p.dow === s.dow;
+    const isDone = !!(state.sessions[s.sid] && state.sessions[s.sid].done);
+    const card = mk('div', 'day t-' + s.type + (s.type === 'rest' ? ' rest' : '') + (isToday ? ' today' : '') + (isDone ? ' done' : ''));
+    const head = mk('div', 'dhead'); const left = mk('div', 'dleft');
+    left.append(mk('span', 'dow', DOWN[s.dow]), mk('span', '', md(dateOf(w, s.dow))));
+    if (isToday) left.append(mk('span', 'tag', '今天'));
+    head.append(left);
+    if (s.duration !== '—') head.append(mk('span', 'chip', '⏱ ' + s.duration));
+    card.append(head);
+    const title = mk('div', 'dtitle');
+    title.append(mk('span', '', s.type === 'kb' ? '🏋️' : s.type === 'z2' ? '🚴' : '🍃'), mk('span', '', s.name));
+    card.append(title);
+    if (s.type === 'kb') card.append(mk('div', 'hint', '先做暖身約 9 分鐘（含胸椎活動 3 分），內容在下方'));
+    if (s.type === 'kb' && w === 1) card.append(mk('div', 'hint tech', '技術週：擺盪錄一組側面影片，對照下方「擺盪檢查清單」'));
+    if (s.type === 'z2') card.append(mk('div', 'hint', '心率約 110–128（手錶「區間 2」優先）・踏頻 80–90 轉・能講話不能唱歌'));
+    if (s.type === 'rest') card.append(mk('div', 'hint', s.dow === 7 ? '花 3 分鐘填下面的每週自我檢核' : '好好睡、多喝水，想動就散步'));
+    if (s.type === 'kb') {
+      const ul = mk('ul', 'exlist');
+      EXERCISES.filter((e) => e.week === w && e.code === s.code).sort((a, b) => a.order - b.order).forEach((e) => {
+        const li = mk('li', 'ex'); const top = mk('div', 'extop'); const nm = mk('div', 'exname', e.name);
+        if (e.load) nm.append(mk('span', 'load', e.load));
+        top.append(nm, mk('span', 'rx', e.rx));
+        li.append(top, mk('div', 'exrest', '休息 · ' + e.rest)); ul.append(li);
+      });
+      card.append(ul);
+    }
+    if (s.type !== 'rest') {
+      const btn = mk('button', 'tick', isDone ? '✓ 已完成' : '標記完成');
+      btn.type = 'button'; btn.setAttribute('aria-pressed', String(isDone));
+      btn.addEventListener('click', () => {
+        state.sessions[s.sid] = { done: !isDone, at: new Date().toISOString() };
+        $('unsaved').hidden = persist();
+        render();
+      });
+      card.append(btn);
+    }
+    nodes.push(card);
+  });
+  $('week').replaceChildren(...nodes);
+}
+
+const tipOf = (el) => { const t = mk('div', 'tip'); t.hidden = true; el.append(t); return t; };
+const showTip = (el, t, ev, s) => {
+  const r = el.getBoundingClientRect(); t.textContent = s; t.hidden = false;
+  let x = ev.clientX - r.left + 10; const y = ev.clientY - r.top - 34;
+  x = Math.min(x, el.clientWidth - t.offsetWidth - 4);
+  t.style.left = Math.max(0, x) + 'px'; t.style.top = Math.max(0, y) + 'px';
+};
+
+function drawSwings(P) {
+  const el = $('swings'); el.replaceChildren();
+  if (!window.d3) { el.textContent = '圖表載入中…'; return; }
+  const W = el.clientWidth || 320, H = 220, m = { t: 20, r: 8, b: 26, l: 8 };
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', '每週擺盪：' + P.map((d) => `第${d.week}週 ${d.swDone}/${d.swPlan}`).join('，'));
+  const x0 = d3.scaleBand().domain(P.map((d) => d.week)).range([m.l, W - m.r]).padding(0.25);
+  const x1 = d3.scaleBand().domain(['plan', 'done']).range([0, x0.bandwidth()]).padding(0.08);
+  const y = d3.scaleLinear().domain([0, d3.max(P, (d) => d.swPlan) || 1]).nice().range([H - m.b, m.t]);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--line)');
+  const t = tipOf(el);
+  const g = svg.selectAll('g.w').data(P).join('g').attr('transform', (d) => `translate(${x0(d.week)},0)`);
+  [['plan', 'swPlan', 'var(--moss-soft)', '計畫'], ['done', 'swDone', 'var(--leaf)', '已完成']].forEach(([k, f, c, lab]) => {
+    g.append('rect').attr('x', x1(k)).attr('width', x1.bandwidth()).attr('y', (d) => y(d[f])).attr('height', (d) => y(0) - y(d[f])).attr('rx', 2).style('fill', c)
+      .on('pointermove', (ev, d) => showTip(el, t, ev, `第 ${d.week} 週${lab}：${d[f]} 下`)).on('pointerleave', () => { t.hidden = true; });
+    g.append('text').attr('class', 'val').attr('x', x1(k) + x1.bandwidth() / 2).attr('y', (d) => y(d[f]) - 4).attr('text-anchor', 'middle').text((d) => d[f]);
+  });
+  g.append('text').attr('x', x0.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text((d) => `第 ${d.week} 週`);
+}
+
+function drawWeight(V) {
+  const el = $('weight'); el.replaceChildren();
+  if (!window.d3) { el.textContent = '圖表載入中…'; return; }
+  const base = num(state.start.weight);
+  const pts = base === null ? [] : [{ label: '起點', v: base, base: true }];
+  V.forEach((r) => { if (r.weight !== null) pts.push({ label: `第${r.week}週`, v: r.weight }); });
+  const W = el.clientWidth || 320, H = 220, m = { t: 22, r: 24, b: 26, l: 24 };
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '體重：' + pts.map((p) => `${p.label} ${p.v} kg`).join('，'));
+  const labels = ['起點', '第1週', '第2週', '第3週', '第4週'];
+  const x = d3.scalePoint().domain(labels).range([m.l, W - m.r]);
+  if (!pts.length) { el.textContent = '填好起點數據或每週體重後，這裡會畫出趨勢'; return; }
+  const ext = d3.extent(pts, (p) => p.v);
+  const y = d3.scaleLinear().domain([ext[0] - 1.5, ext[1] + 1.5]).range([H - m.b, m.t]);
+  if (pts[0].base) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(pts[0].v)).attr('y2', y(pts[0].v)).style('stroke', 'var(--muted)').style('stroke-dasharray', '3 3');
+  svg.append('path').datum(pts).attr('d', d3.line().x((p) => x(p.label)).y((p) => y(p.v))).style('fill', 'none').style('stroke', 'var(--leaf)').style('stroke-width', 2);
+  const t = tipOf(el);
+  svg.selectAll('circle').data(pts).join('circle').attr('cx', (p) => x(p.label)).attr('cy', (p) => y(p.v)).attr('r', 6)
+    .style('fill', (p) => (p.base ? 'var(--moss-soft)' : 'var(--leaf)'))
+    .on('pointermove', (ev, p) => showTip(el, t, ev, `${p.label}：${p.v} kg${p.base || !pts[0].base ? '' : `（${p.v - pts[0].v >= 0 ? '+' : ''}${(p.v - pts[0].v).toFixed(1)}）`}`))
+    .on('pointerleave', () => { t.hidden = true; });
+  svg.selectAll('text.val').data(pts).join('text').attr('class', 'val').attr('x', (p) => x(p.label)).attr('y', (p) => y(p.v) - 10).attr('text-anchor', 'middle').text((p) => p.v);
+  svg.selectAll('text.ax').data(labels).join('text').attr('class', 'ax').attr('x', (l) => x(l)).attr('y', H - 8).attr('text-anchor', 'middle').text((l) => l);
+  if (pts.length === 1) svg.append('text').attr('x', W / 2).attr('y', m.t + 40).attr('text-anchor', 'middle').text('每週日填體重後，這裡會畫出趨勢');
+}
+
+function drawTable(V) {
+  const f = (v, u) => (v === null ? '' : v + (u || ''));
+  $('wtable').replaceChildren(...V.map((r) => {
+    const tr = document.createElement('tr');
+    [String(r.week), f(r.weight, ' kg'), f(r.waist, ' cm'), `${r.sessions}/${r.planned}`, String(r.swings), f(r.z2hr), f(r.z2power, ' W'),
+     r.pain === null ? '' : r.pain + (r.painSpot ? `（${r.painSpot}）` : ''), f(r.sleep, ' 小時'), f(r.fatigue)]
+      .forEach((s) => { const td = document.createElement('td'); td.textContent = s; tr.append(td); });
+    return tr;
+  }));
+}
+
+function render() {
+  const P = progress(); const V = weeklyView(P);
+  drawTiles(P); drawWeek(); drawSwings(P); drawWeight(V); drawTable(V);
+}
+
+document.querySelectorAll('#schedule .tabs button').forEach((b) => b.addEventListener('click', () => { sel = Number(b.dataset.week); drawWeek(); }));
+
+const FIELDS = ['weight', 'waist', 'z2hr', 'z2power', 'pain', 'painSpot', 'sleep', 'sleepNote', 'fatigue', 'note'];
+const NUMS = new Set(['weight', 'waist', 'z2hr', 'z2power', 'pain', 'sleep', 'fatigue']);
+const form = $('checkin');
+const wsel = form.querySelector('[name=week]');
+wsel.value = String(p0.week >= 1 && p0.week <= 4 ? p0.week : 1);
+const fill = () => {
+  const row = state.weekly['w' + wsel.value] || {};
+  FIELDS.forEach((k) => { const i = form.querySelector(`[name=${k}]`); if (i) i.value = row[k] === null || row[k] === undefined ? '' : String(row[k]); });
+};
+wsel.addEventListener('change', () => { fill(); $('saved').hidden = true; $('savefail').hidden = true; });
+form.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const row = { at: new Date().toISOString() };
+  FIELDS.forEach((k) => { const v = form.querySelector(`[name=${k}]`).value || ''; row[k] = NUMS.has(k) ? (v === '' ? null : Number(v)) : v; });
+  state.weekly['w' + wsel.value] = row;
+  const ok = persist();
+  $('saved').hidden = !ok; $('savefail').hidden = ok;
+  render();
+});
+
+$('copybk').addEventListener('click', async () => {
+  const s = JSON.stringify({ app: KEY, savedAt: new Date().toISOString(), ...state });
+  const ta = $('bktext'); ta.value = s;
+  let ok = false;
+  try { await navigator.clipboard.writeText(s); ok = true; } catch (e) { ok = false; }
+  ta.hidden = ok;
+  if (!ok) { ta.select(); }
+  $('bkmsg').textContent = ok ? '已複製，貼到記事本存起來' : '無法自動複製，請長按下面的文字全選複製';
+  $('bkmsg').hidden = false;
+});
+$('showrs').addEventListener('click', () => { $('rsbox').hidden = !$('rsbox').hidden; });
+$('dors').addEventListener('click', () => {
+  const msg = $('rsmsg');
+  try {
+    const s = JSON.parse($('rstext').value.trim());
+    if (!s || typeof s !== 'object' || (!s.sessions && !s.weekly)) throw new Error('bad');
+    state = { sessions: s.sessions || {}, weekly: s.weekly || {}, start: s.start || state.start || {} };
+    const ok = persist();
+    msg.className = ok ? 'ok' : 'bad';
+    msg.textContent = ok ? '已還原' : '已讀入，但這個瀏覽器存不了資料';
+    msg.hidden = false; fill(); render();
+  } catch (e) { msg.className = 'bad'; msg.textContent = '這段文字不是有效的備份'; msg.hidden = false; }
+});
+
+const sf = $('startform');
+const F = (n) => sf.querySelector(`[name=${n}]`);
+const fillStart = () => {
+  const S0 = state.start;
+  F('date').value = S0.date || DEF_DATE; F('mdate').value = S0.mdate || '';
+  ['weight', 'pbf', 'smm', 'vfa'].forEach((k) => { F(k).value = S0[k] === null || S0[k] === undefined ? '' : String(S0[k]); });
+};
+sf.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const st = Object.assign({}, state.start);
+  st.date = /^\d{4}-\d{2}-\d{2}$/.test(F('date').value) ? F('date').value : DEF_DATE;
+  st.mdate = F('mdate').value.slice(0, 20);
+  ['weight', 'pbf', 'smm', 'vfa'].forEach((k) => { st[k] = F(k).value === '' ? null : Number(F(k).value); });
+  state.start = st; persist(); $('stsaved').hidden = false;
+  const q = pos(); sel = q.week >= 1 && q.week <= 4 ? q.week : 1;
+  render();
+});
+fillStart();
+if (!canSave || !persist()) $('unsaved').hidden = false;
+if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+fill();
+render();
+window.addEventListener('load', render);
+let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(render, 120); });
+ro.observe($('swings'));
+}
+</script>
+</body>
+</html>
